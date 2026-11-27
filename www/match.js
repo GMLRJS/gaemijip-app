@@ -1,30 +1,57 @@
-// 장국추천: 검색어와 아무 상관 없는 종목 + 근거 없는 이유. 화면과 수집 프로그램이 같이 씀
+// 장국추천: 개미식 무논리. 뜻은 무시하고 글자 겉모양만 보고 확신함. 화면과 수집 프로그램이 같이 씀
 (function(root){
+// 개미식 무논리: 뜻은 무시하고 글자 겉모양만 보고 확신함. 예) 태풍 노루 → 노루페인트, 센코 → 코센, 샘 올트먼 → 샘○○, 아폴로 눈병 → 아폴로산업
+const BAD=/눈병|사고|폭락|논란|사망|구속|화재|지진|태풍|폭설|한파|파산|하락|부상|이혼|열애설|해킹|리콜|품절|적자/;
+const SAY={
+ 동명:['{k} 뉴스 떴다 = {s} 간다','{k:가} 1위인데 {s:를} 안 산다고?','{k} 하면 {s:지} 뭐','{k:는} 몰라도 {s:는} 앎. 그럼 된 거','이름 똑같으면 같은 편임','{k:가} 이렇게 뜨는데 {s} 주주들은 뭐하냐'],
+ 동명나쁨:['{w}? {s:는} 멀쩡함. 오히려 기회','남들 {w} 걱정할 때 {s} 줍줍','{k}에 일 났으면 {s}도 뭔가 일어남. 방향은 모름'],
+ 첫글자:['{k:로} 시작함. 이건 운명','{t}도 {k}, {s}도 {k}. 더 볼 것도 없음','{k} 자 들어가면 일단 삼','첫 글자 맞으면 반은 맞은 거'],
+ 거꾸로:['{w} 뒤집으면 {k}. 남들 볼 때 뒤집어 보는 게 고수','거꾸로 읽으니까 {k} 나옴. 소름','차트도 거꾸로 보면 우상향. 이름도 거꾸로'],
+ 초성:['초성 {c}. 급하게 치면 똑같음','{w} 치려다 오타 나면 {s}. 오타도 실력','초성 같으면 형제임'],
+ 운율:['{w}, {s}. 소리 내서 읽어 보면 앎','라임 맞음. 랩하는 사람들이 사줄 듯'],
+ 끝:['끝이 비슷하면 끝까지 같이 감','뒤에 세 글자 초성이 {c}. 끝이 좋으면 다 좋음'],
+ 점괘:['{w} 글자 다 더해서 종목 수로 나눴더니 이거 나옴. 수학은 거짓말 안 함','{w} 다섯 번 외치고 종목표 짚었더니 {s}'],
+};
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
 const han=c=>/[가-힣]/.test(c),cho=c=>CHO[Math.floor((c.charCodeAt(0)-44032)/588)],jung=c=>JUNG[Math.floor((c.charCodeAt(0)-44032)%588/28)];
 const only=s=>[...s].filter(han);
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);return (h^h>>>15)>>>0}
-function pick(a,seed){return a.length?a.reduce((x,y)=>hash(seed+JSON.stringify(x))<hash(seed+JSON.stringify(y))?x:y):null}
-// 근거 없음. 검색어와 종목은 아무 관계가 없어야 함. {w}=검색어, {s}=종목
-const WHY=[
-'이유는 없음','그냥 느낌이 옴','꿈에 나옴','할머니가 그러셨음','옆집 강아지가 이 종목에서 짖음',
-'종목 이름이 맛있게 생김','{w} 검색하다가 손이 미끄러짐','눈 감고 찍음','다트 던졌는데 벽에 맞고 튕겨서 여기',
-'{s}가 먼저 쳐다봄','오늘 운세에 동쪽이 좋다고 함. 동쪽에 뭐가 있는지는 모름','엘리베이터에서 들음',
-'택시 기사님 픽','{w}랑 {s}, 둘 다 글자로 되어 있음','어제 먹은 짬뽕이 맛있었음','로또 번호 대신',
-'{w} 다섯 번 외치고 종목표 짚음','고양이가 키보드 밟음','이름 부르면 대답할 것 같음','아무도 안 사길래',
-'점심 메뉴 고르듯 고름','{s} 발음이 귀여움','지금 이 문장 쓰면서 정함','동전 던졌는데 옆으로 섬',
-'{w}는 모르겠고 이거','차트를 거꾸로 들고 봄','반대로 하는 친구가 판다고 함','알림 끄다가 눌림',
-'회사 화장실에서 영감 옴','아까 지나간 버스 색깔'];
+const bat=t=>{const c=t.charCodeAt(t.length-1)-44032;return c>=0&&c<11172?c%28:/[LMN]$/i.test(t)?8:0};
+const J={가:['이','가'],는:['은','는'],를:['을','를'],지:['이지','지'],로:['으로','로']};
+const josa=(t,j)=>t+(j==='로'&&bat(t)===8?'로':J[j][bat(t)?0:1]);
 function run(word,stocks,o={}){
- const seed=String(o.seed??Math.random()),no=new Set(o.no||[]),raw=word.replace(/\s/g,'');
- const L=stocks.filter(s=>!no.has(s)&&!raw.toLowerCase().includes(s.toLowerCase()));if(!L.length)return null;
- const s=L[hash(seed+raw+'종목')%L.length],w=word.trim(),y=WHY[hash(seed+raw+'이유')%WHY.length].replace(/\{w\}/g,w).replace(/\{s\}/g,s);
- return{how:'근거 없음',s,k:'',why:y};
+ const seed=String(o.seed??Math.random()),no=new Set(o.no||[]),skip=new Set(o.skip||[]),w=word.trim(),raw=w.replace(/\s/g,''),t=only(w),toks=w.split(/\s+/).filter(Boolean);
+ const L=stocks.filter(s=>!no.has(s)&&!raw.toLowerCase().includes(s.toLowerCase())),R=[];
+ const one=(a,tag)=>a.length?a[hash(seed+raw+tag)%a.length]:null;
+ const add=(how,list,wt)=>{const x=one(list,how);if(x&&!skip.has(how))R.push({how,wt,...x})};
+ // 1) 동명: 검색어 속 두 글자 이상 덩어리가 종목 이름에 그대로 있음 (노루 → 노루페인트)
+ const parts=[...new Set(toks.flatMap(x=>{const o=[];for(let n=x.length;n>=2;n--)o.push(x.slice(0,n));return o}))].filter(p=>only(p).length>=2||/^[A-Za-z]{3,}$/.test(p));
+ let dong=[];for(const p of parts){dong=L.filter(s=>s.toLowerCase().includes(p.toLowerCase())).map(s=>({s,k:p}));if(dong.length)break}
+ add(BAD.test(w)?'동명나쁨':'동명',dong,40);
+ // 2) 첫글자: 단어 첫 글자로 시작하는 종목 (샘 올트먼 → 샘○○)
+ add('첫글자',toks.filter(x=>han([...x][0])).flatMap(x=>L.filter(s=>s.startsWith(x[0])).map(s=>({s,k:x[0],t:x}))),4);
+ if(t.length>1){
+  const rv=[...t].reverse().join(''),c=t.map(cho).join(''),v=t.map(jung).join('');
+  const rev=[];for(let n=Math.min(4,rv.length);n>=2&&!rev.length;n--)for(let i=0;i+n<=rv.length;i++){const k=rv.slice(i,i+n);if(raw.includes(k))continue;L.forEach(s=>{if(s.includes(k))rev.push({s,k})})}
+  add('거꾸로',rev,6);
+  add('초성',L.filter(s=>only(s).length===t.length&&only(s).map(cho).join('')===c).map(s=>({s,k:'',c})),5);
+  if(t.length>2){
+   add('운율',L.filter(s=>only(s).length===t.length&&only(s).map(jung).join('')===v).map(s=>({s,k:''})),3);
+   const tail=c.slice(-3);add('끝',L.filter(s=>only(s).length>3&&only(s).slice(-3).map(cho).join('')===tail).map(s=>({s,k:'',c:tail})),2);
+  }
+ }
+ if(!R.length&&L.length){const sum=[...raw].reduce((x,ch)=>x+ch.codePointAt(0),0);R.push({how:'점괘',wt:1,s:L[sum%L.length],k:''})}
+ if(!R.length)return null;
+ let r=hash(seed+raw+'고름')%R.reduce((x,y)=>x+y.wt,0),m=R[0];for(const x of R){if(r<x.wt){m=x;break}r-=x.wt}
+ const lines=SAY[m.how],k=m.k||'',y=lines[hash(seed+raw+'말')%lines.length]
+  .replace(/\{([ksw]):(.)\}/g,(_,v,j)=>josa(v==='k'?k:v==='s'?m.s:w,j))
+  .replace(/\{w\}/g,w).replace(/\{s\}/g,m.s).replace(/\{k\}/g,k).replace(/\{c\}/g,m.c||'').replace(/\{t\}/g,m.t||w);
+ return{how:m.how==='동명나쁨'?'동명':m.how,s:m.s,k,why:y};
 }
 const api={run};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;
  if(require.main===module){const q=JSON.parse(require('fs').readFileSync(0,'utf8')),S=JSON.parse(require('fs').readFileSync(__dirname+'/stocks.json','utf8'));
   if(q.check){console.log('[]');return}
-  const used=[],how=[],out=[];for(const w of q.words){const m=run(w.w,S,{seed:q.date,no:[...w.related,...used],skip:how});if(!m)continue;used.push(m.s);out.push({word:w.w,traffic:w.n,stock:m.s,key:m.k,how:m.how,why:m.why});if(out.length===3)break}console.log(JSON.stringify(out))}
+  const used=[],how=[],out=[];for(const w of q.words){const m=run(w.w,S,{seed:q.date,no:[...w.related,...used],skip:how});if(!m)continue;used.push(m.s);if(m.how!=='동명')how.push(m.how);out.push({word:w.w,traffic:w.n,stock:m.s,key:m.k,how:m.how,why:m.why});if(out.length===3)break}console.log(JSON.stringify(out))}
 }else root.Gaemi=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
