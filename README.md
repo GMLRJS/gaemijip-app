@@ -22,6 +22,15 @@
 
 > 만들면서 내린 기술 결정과 문제 해결 과정은 [개미집 기술 결정 정리](https://indigo-comte-2bb.notion.site/42c8b946e39881c69232ea895d258eb8)에 따로 정리했어요.
 
+## 만화로 보는 개미집
+
+<table>
+  <tr><td width="33%"><img src="docs/comic/01.png" alt="소개 만화 1/11"></td><td width="33%"><img src="docs/comic/02.png" alt="소개 만화 2/11"></td><td width="33%"><img src="docs/comic/03.png" alt="소개 만화 3/11"></td></tr>
+  <tr><td width="33%"><img src="docs/comic/04.png" alt="소개 만화 4/11"></td><td width="33%"><img src="docs/comic/05.png" alt="소개 만화 5/11"></td><td width="33%"><img src="docs/comic/06.png" alt="소개 만화 6/11"></td></tr>
+  <tr><td width="33%"><img src="docs/comic/07.png" alt="소개 만화 7/11"></td><td width="33%"><img src="docs/comic/08.png" alt="소개 만화 8/11"></td><td width="33%"><img src="docs/comic/09.png" alt="소개 만화 9/11"></td></tr>
+  <tr><td width="33%"><img src="docs/comic/10.png" alt="소개 만화 10/11"></td><td width="33%"><img src="docs/comic/11.png" alt="소개 만화 11/11"></td></tr>
+</table>
+
 ## 무엇을 하나요
 
 - **환산**: 평단가와 수량을 넣으면 현재가 기준 손익을 치킨, 소주, 국밥, 마라탕, 택시, 왕복 항공권… 으로 바꿔서 보여 줘요. 금액 숫자는 안 보여요.
