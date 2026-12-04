@@ -255,7 +255,8 @@ const hid=n=>(S.hide||[]).includes(n);
 function peers(){return(API?(NET?NET.ants:[]).map(a=>({id:a.n,f:a.f,v:a.r})):DEMO.map(q=>({id:q[0],f:floor(q[1]),v:q[1]}))).filter(a=>!hid(a.id))}
 function escs(){return(API?(NET?NET.esc:[]):ESC).filter(n=>!hid(n))}
 function meV(pl){return API?(S.join&&NET&&NET.my?NET.my.r:null):pl}
-async function pull(){if(!API||!S.done||!S.token)return;const on=!!(S.join&&has());try{const d=await post(on?{join:true,pl:Math.round(calc().pl)}:{},'/nest');NET=d;netMsg=d.ban?'운영자가 랭킹 참여를 정지했어요.':'';if(d.nick&&d.nick!==S.nick){S.nick=d.nick;save();$('me').textContent=$('myNick').textContent=S.nick}}catch(e){netMsg=e instanceof TypeError||e instanceof SyntaxError?'서버에 연결하지 못했어요.':e.message}if(!$('nest').hidden&&!aud)paint();if(!$('rank').hidden)ranking()}
+let WG;function widget(d,on,v){try{const C=window.Capacitor;if(!APP||!C||C.getPlatform()!=='ios')return;WG=WG||C.registerPlugin('GaemiWidget');WG.save({token:S.token,api:API,st:!on||d.ban?'out':v<0?'in':'up',data:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
+async function pull(){if(!API||!S.done||!S.token)return;const on=!!(S.join&&has());try{const v=Math.round(calc().pl),d=await post(on?{join:true,pl:v}:{},'/nest');NET=d;widget(d,on,v);netMsg=d.ban?'운영자가 랭킹 참여를 정지했어요.':'';if(d.nick&&d.nick!==S.nick){S.nick=d.nick;save();$('me').textContent=$('myNick').textContent=S.nick}}catch(e){netMsg=e instanceof TypeError||e instanceof SyntaxError?'서버에 연결하지 못했어요.':e.message}if(!$('nest').hidden&&!aud)paint();if(!$('rank').hidden)ranking()}
 function pullSoon(){clearTimeout(pullT);pullT=setTimeout(pull,500)}
 setInterval(()=>{if(!document.hidden)pull()},60000);
 function hashN(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h}
