@@ -79,15 +79,18 @@
 ```
 gaemijip-app/
 ├── www/                 # 앱 화면 (make.py가 웹 소스에서 만들어 냄)
-│   ├── index.html
+│   ├── index.html       # 화면 뼈대
+│   ├── style.css
+│   ├── js/              # 기능별 화면 코드 14개 (state, home, ranking, nest-map …)
 │   ├── match.js         # 장국추천 말장난 엔진
+│   ├── stocks.js        # 종목 이름 목록
 │   └── fonts/           # Do Hyeon, IBM Plex Sans KR (OFL)
 ├── ios/  android/       # Capacitor 네이티브 프로젝트
 ├── make.py              # 웹 소스 → www/ (인증키·초대 코드·시세는 넣지 않음)
 └── .github/workflows/   # Android APK 자동 빌드
 ```
 
-`www/index.html`은 사람이 직접 고치는 파일이 아니라 빌드 결과입니다. 원본은 비공개 서버 저장소에 HTML, CSS, 기능별 JS 파일로 나뉘어 있고, `make.py`가 이를 한 장으로 합칩니다.
+`www/`는 직접 고치지 않고 `make.py`로 만듭니다. 원본은 비공개 서버 저장소에 있고, 웹은 이를 한 장으로 합쳐 내보내고 앱은 나뉜 그대로 담습니다.
 
 서버(Python + SQLite, 시세 수집·랭킹 API)는 운영 데이터가 있어서 따로 비공개로 관리합니다.
 

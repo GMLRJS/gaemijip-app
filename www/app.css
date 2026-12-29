@@ -1,0 +1,13 @@
+/* make.py가 만든 앱 전용 스타일 */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}

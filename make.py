@@ -1,18 +1,107 @@
-"""~/Documents/gaemijip 화면을 앱용 www/ 로 만들기. 인증키·초대 코드·시세는 넣지 않음."""
-import os,re,shutil,sys
-S=os.path.expanduser('~/Documents/gaemijip');A=os.path.dirname(os.path.abspath(__file__));W=A+'/www';N=A+'/node_modules/@fontsource/'
-shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'/fonts');css=''
-for p,fs in (('do-hyeon',('korean-400','latin-400')),('ibm-plex-sans-kr',('korean-400','latin-400','korean-500','latin-500','korean-700','latin-700'))):
-    for f in fs:
-        c=open(N+p+'/'+f+'.css').read();c=re.sub(r",\s*url\([^)]*\.woff\)\s*format\('woff'\)",'',c)
-        for u in re.findall(r'url\(\./files/([^)]+)\)',c):
-            if os.path.exists(N+p+'/files/'+u): shutil.copy(N+p+'/files/'+u,W+'/fonts/')
-        css+=c.replace('./files/','fonts/')
-sys.path.insert(0,S)
-from build import render_page  # 화면 원본은 서버 저장소의 web/ 에 나뉘어 있어, 합치는 일은 서버 쪽 함수에 맡김
-b=render_page()
-b=re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>','',b)
-b=b.replace('글꼴을 Google에서 불러와 IP 주소 등 접속 정보가 Google에 전달될 수 있습니다. ','')
-open(W+'/index.html','w',encoding='utf-8').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="stylesheet" href="fonts.css"><style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}html{touch-action:manipulation;-webkit-text-size-adjust:100%}body{margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input{-webkit-user-select:text;user-select:text}[hidden]{display:none!important}</style>'+b.replace('</style>','</style></head><body><script>window.GAEMI_APP=1;window.GAEMI_BASE="https://gaemi.ddlog.kr/";window.GAEMI_API="https://gaemi.ddlog.kr/api"</script>',1)+'</body></html>')
-open(W+'/fonts.css','w').write(css);shutil.copy(S+'/match.js',W)
-print(sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(W) for f in fs)//1024,'KB')
+"""웹 화면 원본을 앱용 www/ 로 옮긴다.
+
+원본은 비공개 서버 저장소의 web/ 에 있다. 기본 위치는 ~/Documents/gaemijip 이고,
+다른 곳에 받아 두었으면 환경 변수 GAEMIJIP_SOURCE 로 알려 준다.
+인증키, 초대 코드, 시세는 넣지 않는다.
+"""
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WWW = os.path.join(HERE, 'www')
+FONT_PACKAGES = os.path.join(HERE, 'node_modules', '@fontsource')
+SOURCE = os.path.abspath(os.path.expanduser(os.environ.get('GAEMIJIP_SOURCE', '~/Documents/gaemijip')))
+
+sys.path.insert(0, SOURCE)
+from build import load_page, stocks_script  # noqa: E402  (원본 위치를 정한 뒤에야 불러올 수 있다)
+
+FONTS = {
+    'do-hyeon': ('korean-400', 'latin-400'),
+    'ibm-plex-sans-kr': ('korean-400', 'latin-400', 'korean-500', 'latin-500', 'korean-700', 'latin-700'),
+}
+
+CONFIG = '''// make.py가 만든 앱용 설정. 화면은 앱 안에 있고 데이터만 서버에서 받는다
+window.GAEMI_APP = 1;
+window.GAEMI_BASE = 'https://gaemi.ddlog.kr/';
+window.GAEMI_API = 'https://gaemi.ddlog.kr/api';
+'''
+
+# 웹 페이지가 아니라 앱처럼 느껴지게: 화면 확대, 글자 선택, 누를 때 번쩍임을 막는다
+APP_CSS = '''/* make.py가 만든 앱 전용 스타일 */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+'''
+
+
+def read(*path):
+    with open(os.path.join(*path), encoding='utf-8') as f:
+        return f.read()
+
+
+def write(name, text):
+    with open(os.path.join(WWW, name), 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def replace_once(text, old, new):
+    """원본이 바뀌어 고칠 자리를 못 찾으면, 잘못된 앱을 만드는 대신 멈춘다."""
+    if text.count(old) != 1:
+        raise SystemExit('web/index.html에서 찾지 못함: ' + old)
+    return text.replace(old, new)
+
+
+def copy_fonts():
+    """인터넷이 없어도 글꼴이 나오게 필요한 굵기만 앱에 넣고, fonts.css 내용을 돌려준다."""
+    target = os.path.join(WWW, 'fonts')
+    os.makedirs(target)
+    css = ''
+    for package, names in FONTS.items():
+        folder = os.path.join(FONT_PACKAGES, package)
+        for name in names:
+            # 요즘 휴대폰은 모두 woff2를 읽으므로 예전 형식(woff)은 뺀다
+            rules = re.sub(r",\s*url\([^)]*\.woff\)\s*format\('woff'\)", '', read(folder, name + '.css'))
+            for file in re.findall(r'url\(\./files/([^)]+)\)', rules):
+                shutil.copy(os.path.join(folder, 'files', file), target)
+            css += rules.replace('./files/', 'fonts/')
+    return css
+
+
+def app_page():
+    page = load_page(web=False)
+    page = replace_once(page, 'initial-scale=1,', 'initial-scale=1,maximum-scale=1,user-scalable=no,')
+    style = '<link rel="stylesheet" href="style.css" />'
+    links = [style.replace('style.css', name) for name in ('fonts.css', 'app.css', 'style.css')]
+    return replace_once(page, style, '\n    '.join(links))
+
+
+def main():
+    shutil.rmtree(WWW, ignore_errors=True)
+    os.makedirs(WWW)
+
+    write('fonts.css', copy_fonts())
+    write('app.css', APP_CSS)
+    write('config.js', CONFIG)
+    write('stocks.js', stocks_script())
+    write('index.html', app_page())
+    shutil.copy(os.path.join(SOURCE, 'match.js'), WWW)
+    shutil.copy(os.path.join(SOURCE, 'web', 'style.css'), WWW)
+    shutil.copytree(os.path.join(SOURCE, 'web', 'js'), os.path.join(WWW, 'js'))
+
+    size = sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk(WWW) for name in names)
+    print(size // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main()
