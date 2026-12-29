@@ -6,7 +6,7 @@
  * @param {number} profit 내 손익
  */
 function drawNest(myFloor, profit) {
-  const canvas = $('cv'),
+  const canvas = $('nest-canvas'),
     width = canvas.clientWidth;
   if (!width) return;
   endAudience();
@@ -61,7 +61,7 @@ function drawNest(myFloor, profit) {
   const nearestFloors = levels.map((floor, i) =>
     floor > 0 ? floor : levels.slice(i).find(below => below > 0),
   );
-  $('field').style.setProperty(
+  $('nest-field').style.setProperty(
     '--soilbg',
     'linear-gradient(' +
       [
@@ -232,8 +232,8 @@ function drawNest(myFloor, profit) {
             speed: 8,
           },
         );
-      $('aud').disabled = $('goQ').disabled = queenId === null;
-      $('aud').style.top = queenY + queenHeight / 2 + 14 + 'px';
+      $('audience-button').disabled = $('audience-shortcut').disabled = queenId === null;
+      $('audience-button').style.top = queenY + queenHeight / 2 + 14 + 'px';
       return;
     }
 
@@ -273,12 +273,12 @@ function drawNest(myFloor, profit) {
       });
   });
 
-  const antCanvas = $('ac');
+  const antCanvas = $('ant-canvas');
   antCanvas.style.width = width + 'px';
   antCanvas.style.height = height + 'px';
   antCanvas.width = width * ratio;
   antCanvas.height = height * ratio;
   nest = { ants: placed, width, height, ratio, queenY, bodyFont: cssColor('--body') };
-  $('ant').classList.toggle('top', !myFloor);
+  $('my-ant').classList.toggle('top', !myFloor);
   drawAnts(true);
 }

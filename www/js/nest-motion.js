@@ -90,7 +90,7 @@ function moveAnts(scene, dt) {
  * 개미집은 아주 길어질 수 있어, drawAll이 아니면 화면에 보이는 높이만 그린다.
  */
 function drawAnts(drawAll) {
-  const canvas = $('ac'),
+  const canvas = $('ant-canvas'),
     ctx = canvas.getContext('2d'),
     { width, height, ratio } = nest,
     top = canvas.getBoundingClientRect().top,
@@ -114,14 +114,14 @@ function drawAnts(drawAll) {
     drawAnt(ctx, x, ant.y, ant.scale, ant.color, options);
     if (ant.id === '#me') {
       // 내 개미는 누를 수 있어야 해서 투명한 버튼과 이름표가 따라다닌다
-      const button = $('ant');
+      const button = $('my-ant');
       button.style.left = x + 'px';
       button.style.top = ant.y + 'px';
       const label = ant.say || (state.nick || DEFAULT_NICK) + ' (나)' + (ant.queen ? ' 여왕' : '');
-      if ($('antN').textContent !== label) $('antN').textContent = label;
+      if ($('my-ant-label').textContent !== label) $('my-ant-label').textContent = label;
       // 이름표가 화면 밖으로 나가지 않게 안쪽으로 민다
-      const halfWidth = $('antN').offsetWidth / 2;
-      $('antN').style.left =
+      const halfWidth = $('my-ant-label').offsetWidth / 2;
+      $('my-ant-label').style.left =
         `calc(50% + ${Math.max(0, halfWidth + 6 - x) - Math.max(0, x + halfWidth + 6 - width)}px)`;
     } else if (!ant.say) {
       ctx.font = '12px ' + nest.bodyFont;
@@ -173,7 +173,7 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-$('aud').onclick = $('goQ').onclick = startAudience;
+$('audience-button').onclick = $('audience-shortcut').onclick = startAudience;
 
 function goHome(event) {
   event.preventDefault();
@@ -183,5 +183,5 @@ function goHome(event) {
   else location.hash = 'nest';
   scrollTo(0, 0);
 }
-$('brand').onclick = goHome;
+$('home-link').onclick = goHome;
 document.querySelector('nav a[href="#nest"]').onclick = goHome;

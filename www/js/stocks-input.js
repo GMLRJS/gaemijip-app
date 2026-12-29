@@ -1,33 +1,35 @@
 // 종가 반영과 종목 추가.
-// 입력칸 id는 앞 글자로 나뉜다: o = 첫 설정 화면(oName …), f = 내 주식 관리(fName …)
+// 같은 입력칸이 두 화면에 있어 id 앞부분(prefix)으로 나눈다: setup = 첫 설정, add = 내 주식 관리
 
 /** 종목 이름 → 종가. 서버에서 받지 못했으면 비어 있고, 그때는 현재가를 직접 적는다. */
 let closingPrices = {};
 
-['oAvg', 'oNow', 'oQty', 'fAvg', 'fNow', 'fQty'].forEach(id =>
-  $(id).addEventListener('input', event => {
-    const input = event.target;
-    // 쉼표가 새로 끼면 커서가 밀리므로, 커서 뒤에 남은 숫자 개수를 기준으로 제자리에 돌려놓는다
-    let digitsAfterCaret = input.value.slice(input.selectionStart).replace(/\D/g, '').length;
-    const text = withCommas(input.value);
-    input.value = text;
-    let caret = text.length;
-    while (digitsAfterCaret > 0 && caret > 0) {
-      caret--;
-      if (/\d/.test(text[caret])) digitsAfterCaret--;
-    }
-    input.setSelectionRange(caret, caret);
-  }),
-);
+['setup', 'add']
+  .flatMap(prefix => [`${prefix}-avg-price`, `${prefix}-price`, `${prefix}-quantity`])
+  .forEach(id =>
+    $(id).addEventListener('input', event => {
+      const input = event.target;
+      // 쉼표가 새로 끼면 커서가 밀리므로, 커서 뒤에 남은 숫자 개수를 기준으로 제자리에 돌려놓는다
+      let digitsAfterCaret = input.value.slice(input.selectionStart).replace(/\D/g, '').length;
+      const text = withCommas(input.value);
+      input.value = text;
+      let caret = text.length;
+      while (digitsAfterCaret > 0 && caret > 0) {
+        caret--;
+        if (/\d/.test(text[caret])) digitsAfterCaret--;
+      }
+      input.setSelectionRange(caret, caret);
+    }),
+  );
 
 /** 종가를 아는 종목이면 현재가 칸을 숨기고 대신 채운다. */
 function syncPriceField(prefix) {
-  const price = closingPrices[$(prefix + 'Name').value.trim()];
-  const field = $(prefix + 'Now').parentElement;
+  const price = closingPrices[$(`${prefix}-name`).value.trim()];
+  const field = $(`${prefix}-price`).parentElement;
   field.hidden = !!price;
-  if (price) $(prefix + 'Now').value = withCommas(price);
+  if (price) $(`${prefix}-price`).value = withCommas(price);
   // 자동으로 채웠던 값만 지운다. 사용자가 직접 적은 값은 종목 이름을 고쳐도 남긴다
-  else if (field.dataset.auto) $(prefix + 'Now').value = '';
+  else if (field.dataset.auto) $(`${prefix}-price`).value = '';
   field.dataset.auto = price ? '1' : '';
 }
 
@@ -49,11 +51,11 @@ async function loadPrices() {
     );
     applyClosingPrices();
     save();
-    ['o', 'f'].forEach(syncPriceField);
+    ['setup', 'add'].forEach(syncPriceField);
 
     const [, month, day] = data.date.split('-').map(Number);
     const source = data.src === 'fsc' ? '금융위원회 주식시세정보(공공데이터포털)' : '한국거래소';
-    $('pxNote').textContent = $('pxNote2').textContent =
+    $('setup-price-note').textContent = $('add-price-note').textContent =
       `${month}월 ${day}일 종가를 자동으로 씁니다. 출처: ${source}`;
     if (state.done && !$('nest').hidden) drawHome();
   } catch {
@@ -64,11 +66,11 @@ async function loadPrices() {
 /** 입력칸의 종목을 추가한다. 이미 있는 종목이면 수량을 더하고 평단가를 다시 계산한다. */
 function addStock(prefix) {
   syncPriceField(prefix);
-  const name = $(prefix + 'Name').value.trim();
-  const [avgPrice, price, quantity] = ['Avg', 'Now', 'Qty'].map(field =>
-    parseDigits($(prefix + field).value),
+  const name = $(`${prefix}-name`).value.trim();
+  const [avgPrice, price, quantity] = ['avg-price', 'price', 'quantity'].map(field =>
+    parseDigits($(`${prefix}-${field}`).value),
   );
-  const message = $(prefix + 'Err');
+  const message = $(`${prefix}-error`);
 
   if (!STOCK_NAMES.includes(name)) {
     message.textContent = '국장 종목 이름을 목록에서 골라주세요.';
@@ -80,7 +82,7 @@ function addStock(prefix) {
   }
 
   // 첫 설정 화면에는 되돌리기 버튼이 없다
-  if (prefix === 'f') rememberForUndo();
+  if (prefix === 'add') rememberForUndo();
   const existing = state.holdings.find(holding => holding.name === name);
   if (existing) {
     const total = existing.quantity + quantity;
@@ -92,7 +94,7 @@ function addStock(prefix) {
   }
 
   message.textContent = '';
-  ['Name', 'Avg', 'Now', 'Qty'].forEach(field => ($(prefix + field).value = ''));
+  ['name', 'avg-price', 'price', 'quantity'].forEach(field => ($(`${prefix}-${field}`).value = ''));
   syncPriceField(prefix);
   save();
   return true;
@@ -100,8 +102,8 @@ function addStock(prefix) {
 
 /** 첫 설정 화면에서 지금까지 넣은 종목 */
 function drawOnboardingList() {
-  $('skip').hidden = state.holdings.length > 0;
-  $('oList').replaceChildren(
+  $('setup-skip').hidden = state.holdings.length > 0;
+  $('setup-list').replaceChildren(
     ...state.holdings.map((holding, index) => {
       const row = createEl('div', 'row');
       const info = createEl('div');
@@ -133,7 +135,7 @@ function saveAndRedraw() {
   syncRankingSoon();
 }
 
-$('add').onsubmit = event => {
+$('add-form').onsubmit = event => {
   event.preventDefault();
-  if (addStock('f')) saveAndRedraw();
+  if (addStock('add')) saveAndRedraw();
 };

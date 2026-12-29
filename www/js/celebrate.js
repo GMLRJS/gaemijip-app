@@ -10,7 +10,7 @@ let celebrationRun = 0; // 창을 닫거나 새로 열면 앞의 애니메이션
 
 /** time초일 때의 장면. 처음 1.1초 동안 개미가 땅 위로 올라오거나 왕관이 내려온다. */
 function drawCelebration(kind, time) {
-  const canvas = $('evC'),
+  const canvas = $('celebration-canvas'),
     width = canvas.clientWidth,
     height = 230,
     ratio = Math.min(devicePixelRatio || 1, 2);
@@ -109,10 +109,10 @@ function drawCelebration(kind, time) {
 }
 
 function celebrate(kind) {
-  $('evT').textContent = CELEBRATIONS[kind][0];
-  $('evP').textContent = CELEBRATIONS[kind][1];
-  $('evX').textContent = CELEBRATIONS[kind][2];
-  $('evt').showModal();
+  $('celebration-title').textContent = CELEBRATIONS[kind][0];
+  $('celebration-text').textContent = CELEBRATIONS[kind][1];
+  $('celebration-close').textContent = CELEBRATIONS[kind][2];
+  $('celebration-dialog').showModal();
   const run = ++celebrationRun,
     startedAt = performance.now();
   if (reducedMotion.matches) {
@@ -120,13 +120,13 @@ function celebrate(kind) {
     return;
   }
   (function frame(now) {
-    if (run !== celebrationRun || !$('evt').open) return;
+    if (run !== celebrationRun || !$('celebration-dialog').open) return;
     drawCelebration(kind, Math.max(0, (now - startedAt) / 1000));
     requestAnimationFrame(frame);
   })(startedAt);
 }
-$('evX').onclick = () => $('evt').close();
-$('evt').addEventListener('close', () => {
+$('celebration-close').onclick = () => $('celebration-dialog').close();
+$('celebration-dialog').addEventListener('close', () => {
   celebrationRun++;
   setTimeout(checkCelebration, 250);
 });

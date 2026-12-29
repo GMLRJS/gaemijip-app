@@ -15,45 +15,49 @@
     <div class="sky">
       <div class="in">
         <div class="bar">
-          <a class="brand" id="brand" href="#nest">개미집</a>
-          <button id="me" class="me" type="button"></button>
+          <a class="brand" id="home-link" href="#nest">개미집</a>
+          <button id="my-page-button" class="me" type="button"></button>
         </div>
-        <div id="top" hidden>
+        <div id="nest-header" hidden>
           <div class="staterow">
-            <p class="state" id="state"></p>
+            <p class="state" id="nest-status"></p>
             <div class="minis">
-              <button id="goP" class="mini" type="button" hidden>현재가</button>
-              <button id="goQ" class="mini" type="button">여왕 알현</button>
+              <button id="open-price-dialog" class="mini" type="button" hidden>현재가</button>
+              <button id="audience-shortcut" class="mini" type="button">여왕 알현</button>
             </div>
           </div>
         </div>
-        <div id="head" hidden>
-          <h1 id="headT"></h1>
-          <p id="headP"></p>
-          <div id="esc" class="esc" hidden></div>
+        <div id="page-header" hidden>
+          <h1 id="page-title"></h1>
+          <p id="page-description"></p>
+          <div id="escaped-ants" class="esc" hidden></div>
         </div>
       </div>
-      <!-- cv: 흙과 방(한 번만 그림), ac: 개미(매번 다시 그림) -->
-      <div class="field" id="field" hidden>
-        <canvas id="cv" role="img" aria-label="손익에 따라 개미가 있는 층을 보여주는 개미집 단면"></canvas>
-        <canvas id="ac" aria-hidden="true"></canvas>
-        <button id="aud" class="main aud" type="button">여왕 알현하기</button>
-        <p id="audSay" class="sr" aria-live="polite"></p>
-        <button id="ant" class="ant" type="button"><span id="antN"></span></button>
+      <!-- nest-canvas: 흙과 방(한 번만 그림), ant-canvas: 개미(매번 다시 그림) -->
+      <div class="field" id="nest-field" hidden>
+        <canvas
+          id="nest-canvas"
+          role="img"
+          aria-label="손익에 따라 개미가 있는 층을 보여주는 개미집 단면"
+        ></canvas>
+        <canvas id="ant-canvas" aria-hidden="true"></canvas>
+        <button id="audience-button" class="main aud" type="button">여왕 알현하기</button>
+        <p id="audience-line" class="sr" aria-live="polite"></p>
+        <button id="my-ant" class="ant" type="button"><span id="my-ant-label"></span></button>
       </div>
     </div>
     <main class="in">
-      <!-- 첫 설정: o0 별명 → o1 종목 -->
-      <div id="onb" class="stack" hidden>
-        <form id="o0" class="sec">
+      <!-- 첫 설정: 별명 → 종목 -->
+      <div id="setup" class="stack" hidden>
+        <form id="setup-nick-form" class="sec">
           <label>
             별명
-            <input id="nick" maxlength="10" autocomplete="off" />
+            <input id="setup-nick" maxlength="10" autocomplete="off" />
           </label>
           <p class="soft">
             한 번 정하면 바꿀 수 없어요. 2~10자이고, 비워두면 번호가 붙은 기본 별명을 드려요.
           </p>
-          <p id="nickErr" role="alert"></p>
+          <p id="setup-nick-error" role="alert"></p>
           <p class="soft">
             별명은 겹치지 않게 서버에 저장됩니다. 시작하면 이용약관과 개인정보 처리방침에 동의하는 것으로
             봐요.
@@ -61,44 +65,50 @@
           <button class="main">이 별명으로 시작</button>
           <button class="ghost polBtn" type="button">이용약관·개인정보 처리방침 보기</button>
         </form>
-        <form id="o1" class="sec" hidden>
+        <form id="setup-stock-form" class="sec" hidden>
           <label>
             종목
-            <input id="oName" list="stk" maxlength="30" placeholder="이름으로 검색" autocomplete="off" />
+            <input
+              id="setup-name"
+              list="stock-options"
+              maxlength="30"
+              placeholder="이름으로 검색"
+              autocomplete="off"
+            />
           </label>
           <div class="two">
             <label>
               평단가
-              <input id="oAvg" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
+              <input id="setup-avg-price" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
             </label>
             <label>
               현재가
-              <input id="oNow" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
+              <input id="setup-price" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
             </label>
           </div>
           <label>
             수량
-            <input id="oQty" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
+            <input id="setup-quantity" type="text" maxlength="13" autocomplete="off" inputmode="numeric" />
           </label>
-          <p id="oErr" role="alert"></p>
+          <p id="setup-error" role="alert"></p>
           <button class="ghost">이 종목 추가하고 하나 더</button>
-          <div id="oList"></div>
-          <button id="oNext" class="main" type="button">내 개미 보러 가기</button>
-          <button id="skip" class="ghost" type="button">아직 안 물렸어요</button>
+          <div id="setup-list"></div>
+          <button id="setup-finish" class="main" type="button">내 개미 보러 가기</button>
+          <button id="setup-skip" class="ghost" type="button">아직 안 물렸어요</button>
           <p class="soft">
             종목과 수량은 이 휴대폰에만 저장돼요. 랭킹에 참여할 때만 총 손익을 서버로 보냅니다.
           </p>
-          <p id="pxNote" class="soft">아직 종가 연결 전이라 현재가를 직접 넣어요.</p>
+          <p id="setup-price-note" class="soft">아직 종가 연결 전이라 현재가를 직접 넣어요.</p>
         </form>
       </div>
-      <datalist id="stk"></datalist>
+      <datalist id="stock-options"></datalist>
       <!-- 개미집: 그림은 위쪽 하늘에 있어 비어 있다. 이 화면이 보이는지 확인하는 데 쓴다 -->
       <div id="nest" class="stack"></div>
       <!-- 랭킹 -->
       <div id="rank" class="stack" hidden>
         <section class="sec">
-          <p id="myRank" class="verdict" role="status"></p>
-          <button id="join" class="main"></button>
+          <p id="my-rank" class="verdict" role="status"></p>
+          <button id="join-button" class="main"></button>
           <p class="soft">
             참여하면 총 손익이 서버에 저장되고, 다른 개미에게는 별명, 층수, 등수만 보입니다. 종목과 수량은
             보내지 않아요. 빠지면 서버의 손익도 지워집니다.
@@ -106,25 +116,25 @@
         </section>
         <section class="sec">
           <h2>제일 많이 잃은 놈이 1등</h2>
-          <p id="rkNote" class="soft" role="status"></p>
-          <div id="ranks"></div>
+          <p id="ranking-note" class="soft" role="status"></p>
+          <div id="ranking-list"></div>
         </section>
       </div>
       <!-- 내 주식 관리: 종목, 별명, 백업, 숨긴 개미, 알림, 초기화 -->
       <div id="my" class="stack" hidden>
-        <section class="sec" id="mine">
+        <section class="sec" id="holdings">
           <h2>내가 물린 곳</h2>
-          <div id="list"></div>
-          <button id="undo" class="ghost" type="button" hidden>방금 한 것 되돌리기</button>
+          <div id="holding-list"></div>
+          <button id="undo-button" class="ghost" type="button" hidden>방금 한 것 되돌리기</button>
           <details>
             <summary>신규 종목</summary>
-            <form id="add" class="sec">
+            <form id="add-form" class="sec">
               <label>
                 종목
                 <input
-                  id="fName"
+                  id="add-name"
                   maxlength="20"
-                  list="stk"
+                  list="stock-options"
                   placeholder="이름으로 검색"
                   autocomplete="off"
                   required
@@ -134,7 +144,7 @@
                 <label>
                   평단가
                   <input
-                    id="fAvg"
+                    id="add-avg-price"
                     type="text"
                     maxlength="13"
                     autocomplete="off"
@@ -145,7 +155,7 @@
                 <label>
                   현재가
                   <input
-                    id="fNow"
+                    id="add-price"
                     type="text"
                     maxlength="13"
                     autocomplete="off"
@@ -154,21 +164,28 @@
                   />
                 </label>
               </div>
-              <p id="fErr" role="alert"></p>
+              <p id="add-error" role="alert"></p>
               <label>
                 수량
-                <input id="fQty" type="text" maxlength="13" autocomplete="off" inputmode="numeric" required />
+                <input
+                  id="add-quantity"
+                  type="text"
+                  maxlength="13"
+                  autocomplete="off"
+                  inputmode="numeric"
+                  required
+                />
               </label>
               <button class="main">종목 추가</button>
             </form>
           </details>
-          <p id="pxNote2" class="soft">아직 종가 연결 전이라 현재가를 직접 넣어요.</p>
+          <p id="add-price-note" class="soft">아직 종가 연결 전이라 현재가를 직접 넣어요.</p>
           <p class="soft">세금과 수수료는 계산하지 않아요.</p>
         </section>
         <section class="sec">
           <h2>별명</h2>
           <div class="row">
-            <b id="myNick"></b>
+            <b id="my-nick"></b>
             <span class="soft">변경 불가</span>
           </div>
         </section>
@@ -177,23 +194,23 @@
           <p class="soft">
             휴대폰을 바꿀 때 쓰는 코드예요. 별명과 보유 종목이 들어 있으니 남에게 보내지 마세요.
           </p>
-          <button id="bk" class="ghost">백업 코드 만들기</button>
+          <button id="backup-button" class="ghost">백업 코드 만들기</button>
           <label>
             백업 코드
-            <input id="code" autocomplete="off" />
+            <input id="backup-code" autocomplete="off" />
           </label>
-          <button id="rs" class="ghost">이 코드로 되돌리기</button>
-          <p id="bkMsg" class="soft" role="status"></p>
+          <button id="restore-button" class="ghost">이 코드로 되돌리기</button>
+          <p id="backup-message" class="soft" role="status"></p>
         </section>
-        <section class="sec" id="hidSec">
+        <section class="sec" id="hidden-ants">
           <h2>숨긴 개미</h2>
-          <div id="hidL"></div>
+          <div id="hidden-ant-list"></div>
         </section>
-        <section class="sec" id="bellSec" hidden>
+        <section class="sec" id="bell-section" hidden>
           <h2>아침 알림</h2>
           <p class="soft">평일 아침 7시 50분에 장국추천이 나왔다고 알려드려요.</p>
-          <button id="bell" class="ghost" type="button"></button>
-          <p id="bellM" role="status"></p>
+          <button id="bell-button" class="ghost" type="button"></button>
+          <p id="bell-message" role="status"></p>
         </section>
         <section class="sec">
           <h2>안내</h2>
@@ -206,29 +223,29 @@
         <section class="sec">
           <h2>초기화</h2>
           <p class="soft">별명과 종목이 지워지고, 쓰던 별명은 다시 쓸 수 없어요. 되돌릴 수 없습니다.</p>
-          <button id="wipe" class="ghost">내 데이터 모두 지우기</button>
-          <p id="wipeMsg" role="alert"></p>
-          <div id="wipeAsk" class="two" hidden>
-            <button id="wipeNo" class="ghost">그대로 두기</button>
-            <button id="wipeYes" class="main">정말 지우기</button>
+          <button id="wipe-button" class="ghost">내 데이터 모두 지우기</button>
+          <p id="wipe-message" role="alert"></p>
+          <div id="wipe-confirm" class="two" hidden>
+            <button id="wipe-cancel" class="ghost">그대로 두기</button>
+            <button id="wipe-confirm-button" class="main">정말 지우기</button>
           </div>
         </section>
       </div>
       <!-- 장국추천 -->
       <div id="nonsense" class="stack" hidden>
-        <form id="mk" class="sec">
+        <form id="match-form" class="sec">
           <label>
             요즘 이슈를 아무거나
-            <input id="word" maxlength="24" placeholder="예: 두바이초콜릿 품절" required />
+            <input id="match-word" maxlength="24" placeholder="예: 두바이초콜릿 품절" required />
           </label>
           <button class="main">종목이랑 억지로 엮기</button>
           <p class="soft">같은 말도 누를 때마다 다르게 엮입니다.</p>
-          <div id="made" aria-live="polite"></div>
+          <div id="match-result" aria-live="polite"></div>
         </form>
         <section class="sec">
-          <h2 id="isT">오늘의 장국추천</h2>
-          <p id="isP" class="soft" role="status">불러오는 중이에요.</p>
-          <div id="issues" class="sec"></div>
+          <h2 id="issues-title">오늘의 장국추천</h2>
+          <p id="issues-note" class="soft" role="status">불러오는 중이에요.</p>
+          <div id="issue-list" class="sec"></div>
           <p class="soft">
             출처:
             <a href="https://trends.google.com/trending?geo=KR" class="plainLink">Google Trends</a>
@@ -241,63 +258,63 @@
       <div id="report" class="stack" hidden>
         <section class="sec">
           <h2>지난 장국추천</h2>
-          <p id="scN" class="soft" role="status">불러오는 중이에요.</p>
-          <div id="score"></div>
+          <p id="score-note" class="soft" role="status">불러오는 중이에요.</p>
+          <div id="score-list"></div>
         </section>
       </div>
     </main>
     <!-- 음식 환산과 공유 -->
-    <dialog id="dlg" aria-labelledby="v1">
-      <button class="xBtn" id="dlgX" type="button" aria-label="닫기">✕</button>
+    <dialog id="conversion-dialog" aria-labelledby="conversion-title">
+      <button class="xBtn" id="conversion-close-icon" type="button" aria-label="닫기">✕</button>
       <div class="in sheet">
         <section class="verdict">
-          <h1 id="v1" tabindex="-1" autofocus></h1>
-          <p id="v2"></p>
+          <h1 id="conversion-title" tabindex="-1" autofocus></h1>
+          <p id="conversion-detail"></p>
         </section>
-        <div class="swap" id="foods"></div>
+        <div class="swap" id="food-list"></div>
         <div class="two">
-          <button class="main" id="shK" type="button">카카오톡 공유</button>
-          <button class="main" id="shI" type="button">인스타 스토리 공유</button>
+          <button class="main" id="share-kakao" type="button">카카오톡 공유</button>
+          <button class="main" id="share-instagram" type="button">인스타 스토리 공유</button>
         </div>
-        <p class="soft" id="copied" role="status"></p>
-        <img id="shImg" alt="내 개미와 환산표 공유 이미지" hidden />
-        <button class="ghost" id="close">닫기</button>
+        <p class="soft" id="share-message" role="status"></p>
+        <img id="share-image" alt="내 개미와 환산표 공유 이미지" hidden />
+        <button class="ghost" id="conversion-close">닫기</button>
       </div>
     </dialog>
     <!-- 신고·숨기기 -->
-    <dialog id="care" aria-labelledby="careN">
+    <dialog id="care-dialog" aria-labelledby="care-nick">
       <div class="in sheet">
-        <h2 id="careN" tabindex="-1" autofocus></h2>
+        <h2 id="care-nick" tabindex="-1" autofocus></h2>
         <p class="soft">신고하면 운영자가 확인합니다. 누가 신고했는지 상대에게 알리지 않아요.</p>
-        <div class="chips" id="careW"></div>
-        <button class="main" id="careH" type="button">내 화면에서 숨기기</button>
-        <p id="careM" role="status"></p>
-        <button class="ghost" id="careX" type="button">닫기</button>
+        <div class="chips" id="care-reasons"></div>
+        <button class="main" id="care-hide" type="button">내 화면에서 숨기기</button>
+        <p id="care-message" role="status"></p>
+        <button class="ghost" id="care-close" type="button">닫기</button>
       </div>
     </dialog>
     <!-- 지상 탈출·여왕 등극 축하 -->
-    <dialog id="evt" class="evt" aria-labelledby="evT">
-      <canvas id="evC" aria-hidden="true"></canvas>
+    <dialog id="celebration-dialog" class="evt" aria-labelledby="celebration-title">
+      <canvas id="celebration-canvas" aria-hidden="true"></canvas>
       <div class="in sheet">
-        <h1 id="evT" tabindex="-1" autofocus></h1>
-        <p id="evP"></p>
-        <button class="main" id="evX" type="button"></button>
+        <h1 id="celebration-title" tabindex="-1" autofocus></h1>
+        <p id="celebration-text"></p>
+        <button class="main" id="celebration-close" type="button"></button>
       </div>
     </dialog>
     <!-- 현재가 한꺼번에 고치기 -->
-    <dialog id="pxD" aria-labelledby="pxT">
-      <form class="in sheet" id="pxF">
-        <h2 id="pxT" tabindex="-1" autofocus>현재가만 고치세요</h2>
-        <div id="pxL" class="sec"></div>
-        <p id="pxE" role="alert"></p>
+    <dialog id="price-dialog" aria-labelledby="price-title">
+      <form class="in sheet" id="price-form">
+        <h2 id="price-title" tabindex="-1" autofocus>현재가만 고치세요</h2>
+        <div id="price-list" class="sec"></div>
+        <p id="price-error" role="alert"></p>
         <button class="main">반영</button>
-        <button class="ghost" id="pxX" type="button">닫기</button>
+        <button class="ghost" id="price-close" type="button">닫기</button>
       </form>
     </dialog>
     <!-- 이용약관·개인정보 처리방침 -->
-    <dialog id="pol" aria-labelledby="polT">
+    <dialog id="policy-dialog" aria-labelledby="policy-title">
       <div class="in sheet pol">
-        <h1 id="polT" tabindex="-1" autofocus>이용약관·개인정보 처리방침</h1>
+        <h1 id="policy-title" tabindex="-1" autofocus>이용약관·개인정보 처리방침</h1>
         <p class="soft">시행일 2026년 12월 3일</p>
         <section>
           <h3>이용약관</h3>
@@ -369,7 +386,7 @@
             문의: gmlrjs0416@gmail.com
           </p>
         </section>
-        <button class="main" id="polX" type="button">닫기</button>
+        <button class="main" id="policy-close" type="button">닫기</button>
       </div>
     </dialog>
     <nav aria-label="화면" hidden>

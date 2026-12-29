@@ -48,10 +48,10 @@ function drawRanking() {
       me: 1,
     });
   ants.sort((ant, other) => ant.rank - other.rank);
-  $('join').textContent = state.join ? '랭킹에서 빠지기' : '랭킹에 참여하기';
-  $('join').hidden = !hasRecord();
+  $('join-button').textContent = state.join ? '랭킹에서 빠지기' : '랭킹에 참여하기';
+  $('join-button').hidden = !hasRecord();
   const myIndex = ants.findIndex(ant => ant.me);
-  $('myRank').textContent = !hasRecord()
+  $('my-rank').textContent = !hasRecord()
     ? '물린 종목이 없어서 순위도 없습니다.'
     : !state.join
       ? '아직 아무도 당신이 물린 걸 모릅니다.'
@@ -62,7 +62,7 @@ function drawRanking() {
           : `많이 잃은 순서로 ${myIndex < 0 ? '…' : API_URL ? ants[myIndex].rank : myIndex + 1}등입니다.`;
   const escaped = [...escapedNicks()];
   if (isJoined && profit > 0) escaped.unshift(state.nick || DEFAULT_NICK);
-  $('esc').replaceChildren(...escaped.map(nick => createEl('span', '', nick)));
+  $('escaped-ants').replaceChildren(...escaped.map(nick => createEl('span', '', nick)));
   const rows = [];
   let prevFloor = null;
   ants.forEach((ant, index) => {
@@ -87,12 +87,12 @@ function drawRanking() {
     }
     rows.push(row);
   });
-  $('ranks').replaceChildren(...rows);
-  $('rkNote').textContent = API_URL
+  $('ranking-list').replaceChildren(...rows);
+  $('ranking-note').textContent = API_URL
     ? remoteError || (ants.length ? '' : '아직 참여한 개미가 없습니다. 첫 여왕이 될 기회예요.')
     : '나를 뺀 개미는 모두 예시예요.';
 }
-$('join').onclick = () => {
+$('join-button').onclick = () => {
   state.join = !state.join;
   save();
   drawRanking();

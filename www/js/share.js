@@ -94,8 +94,8 @@ function drawPoster(isStory) {
   ctx.fillStyle = cssColor('--ink');
   ctx.textAlign = 'center';
   const food = FOODS[state.foodIndex];
-  fitFont(ctx, $('v1').textContent, width - 190, 88, displayFont);
-  ctx.fillText($('v1').textContent, width / 2, bannerY + bannerHeight / 2 + 3);
+  fitFont(ctx, $('conversion-title').textContent, width - 190, 88, displayFont);
+  ctx.fillText($('conversion-title').textContent, width / 2, bannerY + bannerHeight / 2 + 3);
 
   // 아래쪽 환산표: 비싼 물건 둘을 먼저 잡고, 남는 칸을 자주 먹는 음식으로 채워 모두 여섯 개
   const candidates = FOODS.filter(item => item !== food && !isTooLittle(item, profit) && profit !== 0),
@@ -176,7 +176,7 @@ async function toggleBell() {
     } else {
       const permission = await notifications.requestPermissions();
       if (permission.display !== 'granted') {
-        $('bellM').textContent = '휴대폰 설정에서 개미집 알림을 켜주세요.';
+        $('bell-message').textContent = '휴대폰 설정에서 개미집 알림을 켜주세요.';
         return;
       }
       await notifications.schedule({
@@ -190,24 +190,24 @@ async function toggleBell() {
       state.bell = true;
     }
     save();
-    $('bellM').textContent = '';
+    $('bell-message').textContent = '';
     drawBell();
   } catch (error) {
-    $('bellM').textContent = '알림을 바꾸지 못했어요.';
+    $('bell-message').textContent = '알림을 바꾸지 못했어요.';
   }
 }
 
 function drawBell() {
-  $('bellSec').hidden = !nativePlugin('LocalNotifications');
-  $('bell').textContent = state.bell ? '알림 끄기' : '알림 켜기';
+  $('bell-section').hidden = !nativePlugin('LocalNotifications');
+  $('bell-button').textContent = state.bell ? '알림 끄기' : '알림 켜기';
 }
-$('bell').onclick = toggleBell;
+$('bell-button').onclick = toggleBell;
 setTimeout(drawBell, 0); // 뒤 파일까지 모두 실행된 다음에 그린다
 
 /** 앱이면 휴대폰 공유 창, 웹이면 브라우저 공유 창을 연다. 둘 다 안 되면 이미지를 띄워 직접 저장하게 한다. */
 async function share(kind) {
   const blob = shareImages[kind],
-    message = $('copied');
+    message = $('share-message');
   if (!blob) {
     message.textContent = '이미지를 만드는 중이에요. 다시 눌러주세요.';
     return;
@@ -249,8 +249,8 @@ async function share(kind) {
   }
   if (shareImageUrl) URL.revokeObjectURL(shareImageUrl);
   shareImageUrl = URL.createObjectURL(blob);
-  $('shImg').src = shareImageUrl;
-  $('shImg').hidden = false;
+  $('share-image').src = shareImageUrl;
+  $('share-image').hidden = false;
   message.textContent =
     '이미지를 길게 눌러 저장한 다음 ' + (kind === 'i' ? '인스타 스토리' : '카카오톡') + '에 올려주세요.';
   message.scrollIntoView();

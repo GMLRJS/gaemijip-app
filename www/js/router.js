@@ -22,19 +22,20 @@ function showOnboarding() {
     $('report').hidden =
     $('my').hidden =
     $('rank').hidden =
-    $('esc').hidden =
-    $('top').hidden =
-    $('field').hidden =
+    $('escaped-ants').hidden =
+    $('nest-header').hidden =
+    $('nest-field').hidden =
       true;
-  $('onb').hidden = $('head').hidden = false;
+  $('setup').hidden = $('page-header').hidden = false;
   document.querySelector('nav').hidden = true;
-  $('me').hidden = true;
-  [0, 1].forEach(index => ($('o' + index).hidden = index !== onboardingStep));
-  $('headT').textContent = ONBOARDING_TEXTS[onboardingStep][0];
-  $('headP').textContent = ONBOARDING_TEXTS[onboardingStep][1];
+  $('my-page-button').hidden = true;
+  $('setup-nick-form').hidden = onboardingStep !== 0;
+  $('setup-stock-form').hidden = onboardingStep !== 1;
+  $('page-title').textContent = ONBOARDING_TEXTS[onboardingStep][0];
+  $('page-description').textContent = ONBOARDING_TEXTS[onboardingStep][1];
   if (onboardingStep === 0) {
-    $('nick').placeholder = DEFAULT_NICK;
-    $('nick').value = state.nick === DEFAULT_NICK ? '' : state.nick;
+    $('setup-nick').placeholder = DEFAULT_NICK;
+    $('setup-nick').value = state.nick === DEFAULT_NICK ? '' : state.nick;
   }
   if (onboardingStep === 1) drawOnboardingList();
   scrollTo(0, 0);
@@ -75,11 +76,11 @@ async function claimNick(nick) {
   }
   return (await postApi({ nick })).nick;
 }
-$('o0').onsubmit = async event => {
+$('setup-nick-form').onsubmit = async event => {
   event.preventDefault();
   if (isClaiming) return;
-  const nick = $('nick').value.trim(),
-    message = $('nickErr');
+  const nick = $('setup-nick').value.trim(),
+    message = $('setup-nick-error');
   message.textContent = '';
   if (nick && ([...nick].length < 2 || !/^[가-힣a-zA-Z0-9_]+$/.test(nick))) {
     message.textContent = '한글, 영문, 숫자로 2자 이상 적어주세요.';
@@ -106,38 +107,38 @@ $('o0').onsubmit = async event => {
     isClaiming = false;
   }
 };
-$('o1').onsubmit = event => {
+$('setup-stock-form').onsubmit = event => {
   event.preventDefault();
-  if (addStock('o')) {
+  if (addStock('setup')) {
     drawOnboardingList();
-    $('oName').focus();
+    $('setup-name').focus();
   }
 };
-$('oNext').onclick = () => {
-  const hasTyped = ['oName', 'oAvg', 'oQty'].some(id => $(id).value.trim());
-  if ((hasTyped || !state.holdings.length) && !addStock('o')) return;
+$('setup-finish').onclick = () => {
+  const hasTyped = ['setup-name', 'setup-avg-price', 'setup-quantity'].some(id => $(id).value.trim());
+  if ((hasTyped || !state.holdings.length) && !addStock('setup')) return;
   finishOnboarding('nest');
 };
-$('skip').onclick = () => {
+$('setup-skip').onclick = () => {
   state.holdings = [];
   finishOnboarding('nonsense');
 };
-$('me').onclick = () => {
+$('my-page-button').onclick = () => {
   location.hash = 'my';
 };
-$('wipe').onclick = () => {
-  $('wipeAsk').hidden = false;
-  $('wipeNo').focus();
+$('wipe-button').onclick = () => {
+  $('wipe-confirm').hidden = false;
+  $('wipe-cancel').focus();
 };
-$('wipeNo').onclick = () => {
-  $('wipeAsk').hidden = true;
+$('wipe-cancel').onclick = () => {
+  $('wipe-confirm').hidden = true;
 };
-$('wipeYes').onclick = async () => {
+$('wipe-confirm-button').onclick = async () => {
   if (API_URL && state.token) {
     try {
       await postApi({ remove: true });
     } catch {
-      $('wipeMsg').textContent = '서버에서 지우지 못했어요. 잠시 뒤 다시 해주세요.';
+      $('wipe-message').textContent = '서버에서 지우지 못했어요. 잠시 뒤 다시 해주세요.';
       return;
     }
   }
@@ -147,47 +148,47 @@ $('wipeYes').onclick = async () => {
     // 저장소가 막혀 있으면 지울 것도 없다
   }
   state = createEmptyState();
-  $('wipeAsk').hidden = true;
-  $('code').value = '';
-  $('bkMsg').textContent = '';
+  $('wipe-confirm').hidden = true;
+  $('backup-code').value = '';
+  $('backup-message').textContent = '';
   onboardingStep = 0;
   isNickOnly = false;
   showOnboarding();
 };
 
 // 백업 코드는 저장 데이터를 base64로 바꾼 것이다. btoa는 한글을 못 다뤄 UTF-8 바이트로 먼저 바꾼다
-$('bk').onclick = async () => {
+$('backup-button').onclick = async () => {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(toSaved(state)))));
-  $('code').value = code;
+  $('backup-code').value = code;
   try {
     await navigator.clipboard.writeText(code);
-    $('bkMsg').textContent = '백업 코드를 복사했어요.';
+    $('backup-message').textContent = '백업 코드를 복사했어요.';
   } catch {
-    $('code').select();
-    $('bkMsg').textContent = '위 코드를 길게 눌러 복사하세요.';
+    $('backup-code').select();
+    $('backup-message').textContent = '위 코드를 길게 눌러 복사하세요.';
   }
 };
-$('rs').onclick = () => {
+$('restore-button').onclick = () => {
   try {
-    const saved = JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));
+    const saved = JSON.parse(decodeURIComponent(escape(atob($('backup-code').value.trim()))));
     if (!isValidSave(saved)) throw 0;
     state = fromSaved(saved);
     state.done = true;
     applyClosingPrices();
     saveAndRedraw();
-    $('me').textContent = $('myNick').textContent = state.nick || DEFAULT_NICK;
-    $('bkMsg').textContent = '되돌렸어요.';
+    $('my-page-button').textContent = $('my-nick').textContent = state.nick || DEFAULT_NICK;
+    $('backup-message').textContent = '되돌렸어요.';
   } catch {
-    $('bkMsg').textContent = '코드가 맞지 않아요. 전체를 빠짐없이 붙여넣었는지 확인해주세요.';
+    $('backup-message').textContent = '코드가 맞지 않아요. 전체를 빠짐없이 붙여넣었는지 확인해주세요.';
   }
 };
 
 // 종목이 2천 개가 넘어 자동 완성 목록에는 맞는 것 20개만 넣는다
-['oName', 'fName'].forEach(id =>
-  $(id).addEventListener('input', event => {
-    syncPriceField(id[0]);
+['setup', 'add'].forEach(prefix =>
+  $(`${prefix}-name`).addEventListener('input', event => {
+    syncPriceField(prefix);
     const query = event.target.value.trim();
-    $('stk').replaceChildren(
+    $('stock-options').replaceChildren(
       ...(query
         ? STOCK_NAMES.filter(name => name.toLowerCase().includes(query.toLowerCase())).slice(0, 20)
         : []
@@ -213,16 +214,16 @@ function route() {
     showOnboarding();
     return;
   }
-  $('onb').hidden = true;
-  document.querySelector('nav').hidden = $('me').hidden = false;
-  $('me').textContent = state.nick || DEFAULT_NICK;
+  $('setup').hidden = true;
+  document.querySelector('nav').hidden = $('my-page-button').hidden = false;
+  $('my-page-button').textContent = state.nick || DEFAULT_NICK;
   const screen = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'nest';
   ['nest', 'rank', 'nonsense', 'report', 'my'].forEach(id => ($(id).hidden = id !== screen));
-  $('top').hidden = $('field').hidden = screen !== 'nest';
-  $('head').hidden = screen === 'nest';
+  $('nest-header').hidden = $('nest-field').hidden = screen !== 'nest';
+  $('page-header').hidden = screen === 'nest';
   if (SCREENS[screen]) {
-    $('headT').textContent = SCREENS[screen][0];
-    $('headP').textContent = SCREENS[screen][1];
+    $('page-title').textContent = SCREENS[screen][0];
+    $('page-description').textContent = SCREENS[screen][1];
   }
   document
     .querySelectorAll('nav a')
@@ -232,8 +233,8 @@ function route() {
         : link.removeAttribute('aria-current'),
     );
   scrollTo(0, 0);
-  $('esc').hidden = screen !== 'rank';
-  $('myNick').textContent = state.nick || DEFAULT_NICK;
+  $('escaped-ants').hidden = screen !== 'rank';
+  $('my-nick').textContent = state.nick || DEFAULT_NICK;
   drawHiddenList();
   if (screen === 'rank') {
     drawRanking();
@@ -248,7 +249,8 @@ function route() {
 
 addEventListener('hashchange', route);
 addEventListener('resize', () => {
-  if (state.done && !$('nest').hidden && !currentAudience && $('cv').clientWidth !== nest.width) drawHome();
+  if (state.done && !$('nest').hidden && !currentAudience && $('nest-canvas').clientWidth !== nest.width)
+    drawHome();
 });
 
 if (IS_DEMO && !state.done)

@@ -1,6 +1,6 @@
 // 되돌리기, 현재가 한꺼번에 고치기, 신고·숨기기, 환산 창 열고 닫기
 
-$('undo').onclick = () => {
+$('undo-button').onclick = () => {
   try {
     const previous = JSON.parse(state.undo);
     state.holdings = previous.h.map(fromSavedHolding);
@@ -12,31 +12,31 @@ $('undo').onclick = () => {
   applyClosingPrices();
   saveAndRedraw();
 };
-$('goP').onclick = () => {
-  $('pxE').textContent = '';
-  $('pxL').replaceChildren(
+$('open-price-dialog').onclick = () => {
+  $('price-error').textContent = '';
+  $('price-list').replaceChildren(
     ...state.holdings
       .filter(holding => !closingPrices[holding.name])
       .map((holding, index) => {
         const label = createEl('label', 'pxrow');
-        const input = createNumberInput('px' + index, holding.price);
+        const input = createNumberInput(`new-price-${index}`, holding.price);
         input.onfocus = () => input.select();
         input.dataset.name = holding.name;
         label.append(createEl('span', '', holding.name), input);
         return label;
       }),
   );
-  $('pxD').showModal();
+  $('price-dialog').showModal();
 };
-$('pxX').onclick = () => $('pxD').close();
-$('pxF').onsubmit = event => {
+$('price-close').onclick = () => $('price-dialog').close();
+$('price-form').onsubmit = event => {
   event.preventDefault();
-  const entries = [...$('pxL').querySelectorAll('input')].map(input => [
+  const entries = [...$('price-list').querySelectorAll('input')].map(input => [
     input.dataset.name,
     parseDigits(input.value),
   ]);
   if (!entries.every(([, price]) => price > 0)) {
-    $('pxE').textContent = '0보다 큰 숫자를 적어주세요.';
+    $('price-error').textContent = '0보다 큰 숫자를 적어주세요.';
     return;
   }
   rememberForUndo();
@@ -44,7 +44,7 @@ $('pxF').onsubmit = event => {
     const holding = state.holdings.find(candidate => candidate.name === name);
     if (holding) holding.price = price;
   });
-  $('pxD').close();
+  $('price-dialog').close();
   saveAndRedraw();
 };
 
@@ -53,27 +53,27 @@ let careNick = '';
 
 function openCareDialog(nick) {
   careNick = nick;
-  $('careN').textContent = nick;
-  $('careM').textContent = '';
-  $('careW').replaceChildren(
+  $('care-nick').textContent = nick;
+  $('care-message').textContent = '';
+  $('care-reasons').replaceChildren(
     ...['욕설·혐오', '개인정보', '사칭', '홍보', '기타'].map(reason => {
       const button = createEl('button', 'chip', reason + ' 신고');
       button.onclick = async () => {
         if (!API_URL) {
-          $('careM').textContent = '시험 화면이라 신고를 보내지 않았어요.';
+          $('care-message').textContent = '시험 화면이라 신고를 보내지 않았어요.';
           return;
         }
         try {
           await postApi({ nick: careNick, why: reason }, '/report');
-          $('careM').textContent = '신고했어요. 운영자가 확인합니다.';
+          $('care-message').textContent = '신고했어요. 운영자가 확인합니다.';
         } catch (error) {
-          $('careM').textContent = describeError(error);
+          $('care-message').textContent = describeError(error);
         }
       };
       return button;
     }),
   );
-  $('care').showModal();
+  $('care-dialog').showModal();
 }
 function refreshAfterHide() {
   save();
@@ -85,8 +85,8 @@ function refreshAfterHide() {
 /** 내 주식 관리 화면의 숨긴 개미 목록 */
 function drawHiddenList() {
   const hidden = state.hiddenNicks;
-  $('hidSec').hidden = !hidden.length;
-  $('hidL').replaceChildren(
+  $('hidden-ants').hidden = !hidden.length;
+  $('hidden-ant-list').replaceChildren(
     ...hidden.map(nick => {
       const row = createEl('div', 'row'),
         button = createEl('button', 'ghost', '다시 보기');
@@ -100,13 +100,13 @@ function drawHiddenList() {
     }),
   );
 }
-$('careH').onclick = () => {
+$('care-hide').onclick = () => {
   state.hiddenNicks = [...new Set([...state.hiddenNicks, careNick])];
-  $('care').close();
+  $('care-dialog').close();
   refreshAfterHide();
 };
-$('careX').onclick = () => $('care').close();
-$('cv').addEventListener('click', event => {
+$('care-close').onclick = () => $('care-dialog').close();
+$('nest-canvas').addEventListener('click', event => {
   if (currentAudience) return;
   // 개미는 캔버스 그림이라 누를 수 없으므로, 누른 곳에서 가장 가까운 개미를 찾는다
   const nearest = nest.ants
@@ -118,23 +118,23 @@ $('cv').addEventListener('click', event => {
 document.querySelectorAll('.polBtn').forEach(
   button =>
     (button.onclick = () => {
-      $('pol').showModal();
-      $('pol').scrollTop = 0;
+      $('policy-dialog').showModal();
+      $('policy-dialog').scrollTop = 0;
     }),
 );
-$('polX').onclick = () => $('pol').close();
-$('dlgX').onclick = () => $('dlg').close();
-$('shK').onclick = () => share('k');
-$('shI').onclick = () => share('i');
-$('ant').onclick = () => {
+$('policy-close').onclick = () => $('policy-dialog').close();
+$('conversion-close-icon').onclick = () => $('conversion-dialog').close();
+$('share-kakao').onclick = () => share('k');
+$('share-instagram').onclick = () => share('i');
+$('my-ant').onclick = () => {
   drawHome();
-  $('copied').textContent = '';
-  $('shImg').hidden = true;
-  $('dlg').showModal();
+  $('share-message').textContent = '';
+  $('share-image').hidden = true;
+  $('conversion-dialog').showModal();
   prepareShareImages();
 };
-$('close').onclick = () => $('dlg').close();
-$('dlg').onclick = event => {
-  if (event.target === $('dlg')) $('dlg').close();
+$('conversion-close').onclick = () => $('conversion-dialog').close();
+$('conversion-dialog').onclick = event => {
+  if (event.target === $('conversion-dialog')) $('conversion-dialog').close();
 };
-$('dlg').addEventListener('close', () => checkCelebration());
+$('conversion-dialog').addEventListener('close', () => checkCelebration());

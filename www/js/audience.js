@@ -33,8 +33,8 @@ function endAudience() {
   currentAudience = null;
   Object.assign(visitor, home, { inAudience: false, pose: '', say: '', cooldown: 2 });
   Object.assign(queen, { inAudience: false, say: '', sayAbove: false, pose: '', cooldown: 2 });
-  $('aud').disabled = $('goQ').disabled = false;
-  $('audSay').textContent = '';
+  $('audience-button').disabled = $('audience-shortcut').disabled = false;
+  $('audience-line').textContent = '';
 }
 
 function startAudience() {
@@ -53,8 +53,8 @@ function startAudience() {
   Object.assign(queen, { offset: 45, face: -1, sayAbove: true });
   Object.assign(visitor, { cx: nest.width / 2, offset: 0, y: nest.queenY - 75, face: 1 });
   currentAudience = { visitor, queen, home, time: 0, lineIndex: -1, lines: [[visitor, nextGreeting()]] };
-  $('aud').disabled = $('goQ').disabled = true;
-  const top = $('ac').getBoundingClientRect().top + scrollY + nest.queenY - innerHeight * 0.45;
+  $('audience-button').disabled = $('audience-shortcut').disabled = true;
+  const top = $('ant-canvas').getBoundingClientRect().top + scrollY + nest.queenY - innerHeight * 0.45;
   scrollTo({ top, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 }
 
@@ -84,6 +84,6 @@ function stepAudience(dt) {
   }
   const [speaker, line] = audience.lines[audience.lineIndex++];
   speaker.say = line;
-  $('audSay').textContent = line;
+  $('audience-line').textContent = line;
   audience.nextAt = audience.time + 2.8;
 }

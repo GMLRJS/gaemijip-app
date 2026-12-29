@@ -65,7 +65,7 @@ async function syncRanking() {
     if (data.nick && data.nick !== state.nick) {
       state.nick = data.nick;
       save();
-      $('me').textContent = $('myNick').textContent = state.nick;
+      $('my-page-button').textContent = $('my-nick').textContent = state.nick;
     }
   } catch (error) {
     remoteError = describeError(error);

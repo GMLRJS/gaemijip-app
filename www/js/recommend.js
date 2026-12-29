@@ -14,10 +14,10 @@ function createRecommendCard(caption, stock) {
   return box;
 }
 
-$('mk').onsubmit = event => {
+$('match-form').onsubmit = event => {
   event.preventDefault();
-  const word = $('word').value.trim();
-  $('made').replaceChildren(
+  const word = $('match-word').value.trim();
+  $('match-result').replaceChildren(
     SENSITIVE_WORDS.test(word)
       ? createEl('p', '', '이건 웃을 일이 아니라서 엮지 않습니다. 다른 이슈를 넣어주세요.')
       : createRecommendCard(word, Gaemi.run(word, STOCK_NAMES, { best: true })?.s ?? '없음'),
@@ -33,17 +33,17 @@ async function loadIssues() {
     const data = await response.json(),
       [, month, day] = data.date.split('-').map(Number),
       isOld = data.date !== today;
-    $('isT').textContent = isOld ? '지난 장국추천' : '오늘의 장국추천';
-    $('isP').textContent =
+    $('issues-title').textContent = isOld ? '지난 장국추천' : '오늘의 장국추천';
+    $('issues-note').textContent =
       `${month}월 ${day}일 ${data.at} 수집` + (isOld ? '. 오늘 것은 아직 없습니다.' : '');
-    $('issues').replaceChildren(
+    $('issue-list').replaceChildren(
       ...data.items.map(item =>
         createRecommendCard(`${item.word} · 검색량 ${formatNumber(item.traffic)}+`, item.stock),
       ),
     );
-    if (!data.items.length) $('isP').textContent += ' · 엮을 만한 이슈가 없었습니다.';
+    if (!data.items.length) $('issues-note').textContent += ' · 엮을 만한 이슈가 없었습니다.';
   } catch {
-    $('isP').textContent = '이슈를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.';
+    $('issues-note').textContent = '이슈를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.';
   }
 }
 loadIssues();
@@ -63,8 +63,8 @@ async function loadScore() {
     const response = await fetchFile('history.json');
     if (!response.ok) throw new Error('응답 ' + response.status);
     const history = await response.json();
-    $('scN').textContent = scoreText(history);
-    $('score').replaceChildren(
+    $('score-note').textContent = scoreText(history);
+    $('score-list').replaceChildren(
       ...history
         .slice()
         .reverse()
@@ -88,7 +88,7 @@ async function loadScore() {
         }),
     );
   } catch {
-    $('scN').textContent = '성적표를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.';
+    $('score-note').textContent = '성적표를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.';
   }
 }
 loadScore();

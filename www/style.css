@@ -142,7 +142,7 @@ canvas {
 .field canvas {
   position: relative;
 }
-.field #ac {
+.field #ant-canvas {
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
@@ -306,7 +306,7 @@ dialog.evt {
 .swap button:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
-#shImg {
+#share-image {
   width: 100%;
   height: auto;
   border: 2px solid var(--line);
@@ -522,13 +522,13 @@ nav a[aria-current] {
   color: var(--sign);
   border-color: var(--sign);
 }
-#headT {
+#page-title {
   padding-block: 24px 6px;
 }
-#headP {
+#page-description {
   padding-bottom: 22px;
 }
-#mine {
+#holdings {
   scroll-margin-top: 20px;
 }
 .plainLink {

@@ -110,9 +110,9 @@ function drawConversion(profit) {
   const food = FOODS[state.foodIndex];
   const { headline, detail } =
     food.isBig && profit ? describeBigFood(food, profit) : describeSmallFood(food, profit);
-  $('v1').textContent = headline;
-  $('v2').textContent = detail;
-  $('foods').replaceChildren(
+  $('conversion-title').textContent = headline;
+  $('conversion-detail').textContent = detail;
+  $('food-list').replaceChildren(
     ...FOODS.map((item, index) =>
       isTooLittle(item, profit) ? null : createFoodButton(item, index, profit),
     ).filter(Boolean),
@@ -153,8 +153,8 @@ function toggleTradeForm(row, holding, kind) {
   const form = toggleRowForm(row, kind);
   if (!form) return;
   const isBuy = kind === 'buy';
-  const price = createLabeledInput(isBuy ? '얼마에 샀나요' : '얼마에 팔았나요', 'tP', holding.price);
-  const quantity = createLabeledInput('수량', 'tQ', '');
+  const price = createLabeledInput(isBuy ? '얼마에 샀나요' : '얼마에 팔았나요', 'trade-price', holding.price);
+  const quantity = createLabeledInput('수량', 'trade-quantity', '');
   const fields = createEl('div', 'two');
   const message = createAlert();
   fields.append(price.label, quantity.label);
@@ -191,7 +191,7 @@ function toggleEditForm(row, holding, index) {
     .filter(field => !(field.key === 'price' && closingPrices[holding.name]))
     .map(field => ({
       ...field,
-      ...createLabeledInput(field.text, `e${index}_${field.key}`, holding[field.key]),
+      ...createLabeledInput(field.text, `edit-${field.key}-${index}`, holding[field.key]),
     }));
   const message = createAlert();
   form.append(...fields.map(field => field.label), message, createEl('button', 'main', '저장'));
@@ -245,16 +245,16 @@ function createHoldingRow(holding, index) {
 }
 
 function drawHoldings() {
-  $('list').replaceChildren(...state.holdings.map(createHoldingRow));
+  $('holding-list').replaceChildren(...state.holdings.map(createHoldingRow));
   if (!state.holdings.length) {
     const text = state.realizedProfit
       ? '들고 있는 종목이 없습니다. 손절한 기록은 남아 있어요.'
       : '아직 물린 데가 없네요. 부럽습니다.';
-    $('list').append(createEl('p', 'soft', text));
+    $('holding-list').append(createEl('p', 'soft', text));
   }
-  $('undo').hidden = !state.undo;
+  $('undo-button').hidden = !state.undo;
   // 현재가를 직접 넣어야 하는 종목이 있을 때만 '현재가' 버튼을 보인다
-  $('goP').hidden = !state.holdings.some(holding => !closingPrices[holding.name]);
+  $('open-price-dialog').hidden = !state.holdings.some(holding => !closingPrices[holding.name]);
 }
 
 /** 손익이 바뀌면 부른다. 상태 문구, 환산표, 종목 목록, 개미집을 모두 다시 그린다. */
@@ -262,14 +262,14 @@ function drawHome() {
   const profit = calcProfit();
   const myFloor = floorOf(profit);
   const status = profit < 0 ? floorMood(myFloor) : profit > 0 ? '지상 · 탈출 성공' : '지상 · 본전';
-  $('state').textContent = status;
-  $('ant').setAttribute(
+  $('nest-status').textContent = status;
+  $('my-ant').setAttribute(
     'aria-label',
     `${state.nick || DEFAULT_NICK}, 내 개미. ${status}. 눌러서 음식으로 환산해 보기`,
   );
   drawConversion(profit);
   drawHoldings();
   drawNest(myFloor, profit);
-  if ($('dlg').open) prepareShareImages();
+  if ($('conversion-dialog').open) prepareShareImages();
   checkCelebration();
 }
