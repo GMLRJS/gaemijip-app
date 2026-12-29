@@ -262,5 +262,8 @@ if (IS_DEMO && !state.done)
   });
 route();
 loadPrices();
-// 글꼴이 늦게 오면 캔버스 글자가 기본 글꼴로 남으므로 한 번 더 그린다
-document.fonts && document.fonts.ready.then(drawHome);
+// 한글 글꼴은 여러 파일로 나뉘어 있고, 캔버스에 처음 쓴 글자의 파일은 그린 뒤에야 온다.
+// fonts.ready는 그보다 먼저 끝날 수 있어서, 파일이 도착할 때마다 다시 그린다
+document.fonts?.addEventListener('loadingdone', () => {
+  if (state.done && !$('nest').hidden && !currentAudience) drawHome();
+});
