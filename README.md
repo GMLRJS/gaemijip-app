@@ -87,6 +87,8 @@ gaemijip-app/
 └── .github/workflows/   # Android APK 자동 빌드
 ```
 
+`www/index.html`은 사람이 직접 고치는 파일이 아니라 빌드 결과입니다. 원본은 비공개 서버 저장소에 HTML, CSS, 기능별 JS 파일로 나뉘어 있고, `make.py`가 이를 한 장으로 합칩니다.
+
 서버(Python + SQLite, 시세 수집·랭킹 API)는 운영 데이터가 있어서 따로 비공개로 관리합니다.
 
 ## 빌드
